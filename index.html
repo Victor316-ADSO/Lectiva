@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard · Transparencia en Licitaciones Públicas · Colombia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:        #060d1a;
+    --surface:   #0c1628;
+    --card:      #111e35;
+    --border:    #1e3055;
+    --gold:      #f5c842;
+    --gold-dim:  #c49a1a;
+    --red:       #e63950;
+    --blue:      #3b82f6;
+    --teal:      #14b8a6;
+    --green:     #22c55e;
+    --orange:    #f97316;
+    --purple:    #a855f7;
+    --text:      #e8edf5;
+    --muted:     #6b8099;
+    --accent:    #f5c842;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── background grid ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,200,66,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,200,66,.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── header ── */
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 36px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, #060d1a 0%, #0a1830 100%);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .logo-area { display: flex; align-items: center; gap: 14px; }
+
+  .flag-stripe {
+    display: flex;
+    flex-direction: column;
+    width: 6px;
+    height: 42px;
+    border-radius: 3px;
+    overflow: hidden;
+    gap: 0;
+  }
+  .flag-stripe span:nth-child(1) { background:#fcd116; flex:2; }
+  .flag-stripe span:nth-child(2) { background:#003893; flex:1; }
+  .flag-stripe span:nth-child(3) { background:#ce1126; flex:1; }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    line-height: 1.2;
+  }
+  header h1 small {
+    display: block;
+    font-size: .68rem;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: .75rem;
+    color: var(--muted);
+  }
+  .live-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.7)} }
+
+  /* ── layout ── */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 28px 24px 48px;
+    display: grid;
+    gap: 20px;
+  }
+
+  /* ── KPI row ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+  }
+
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp .5s ease forwards;
+  }
+  .kpi:nth-child(1){animation-delay:.05s}
+  .kpi:nth-child(2){animation-delay:.12s}
+  .kpi:nth-child(3){animation-delay:.19s}
+  .kpi:nth-child(4){animation-delay:.26s}
+  .kpi:nth-child(5){animation-delay:.33s}
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .kpi::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent-color, var(--gold));
+  }
+
+  .kpi-icon {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .kpi-label {
+    font-size: .68rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .kpi-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text);
+  }
+  .kpi-sub {
+    margin-top: 6px;
+    font-size: .72rem;
+    color: var(--muted);
+  }
+  .kpi-change {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: .72rem;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 99px;
+    margin-top: 8px;
+  }
+  .up   { background: rgba(34,197,94,.15); color: var(--green); }
+  .down { background: rgba(230,57,80,.15);  color: var(--red); }
+  .warn { background: rgba(249,115,22,.15); color: var(--orange); }
+
+  /* ── chart grid ── */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 16px;
+  }
+
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp .6s ease forwards;
+  }
+  .chart-card:nth-child(1){animation-delay:.2s}
+  .chart-card:nth-child(2){animation-delay:.3s}
+  .chart-card:nth-child(3){animation-delay:.4s}
+  .chart-card:nth-child(4){animation-delay:.5s}
+  .chart-card:nth-child(5){animation-delay:.6s}
+  .chart-card:nth-child(6){animation-delay:.7s}
+
+  .col-8 { grid-column: span 8; }
+  .col-4 { grid-column: span 4; }
+  .col-6 { grid-column: span 6; }
+  .col-12{ grid-column: span 12; }
+
+  @media(max-width:900px){
+    .col-8,.col-4,.col-6,.col-12{ grid-column: span 12; }
+  }
+
+  .chart-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .chart-card p.sub {
+    font-size: .73rem;
+    color: #3d5270;
+    margin-bottom: 18px;
+  }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  /* ── legend pills ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: .71rem;
+    color: var(--muted);
+  }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── table ── */
+  .table-wrap { overflow-x: auto; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  thead th {
+    text-align: left;
+    padding: 8px 10px;
+    font-size: .65rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  tbody tr {
+    border-bottom: 1px solid rgba(30,48,85,.5);
+    transition: background .15s;
+  }
+  tbody tr:hover { background: rgba(245,200,66,.04); }
+  tbody td { padding: 10px 10px; color: var(--text); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: .65rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  .badge-green  { background: rgba(34,197,94,.15);  color: var(--green); }
+  .badge-yellow { background: rgba(245,200,66,.15); color: var(--gold); }
+  .badge-red    { background: rgba(230,57,80,.15);  color: var(--red); }
+  .badge-blue   { background: rgba(59,130,246,.15); color: var(--blue); }
+
+  /* ── scroll bar ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── filter bar ── */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    opacity: 0;
+    animation: fadeUp .5s .08s ease forwards;
+  }
+  .filter-bar label {
+    font-size: .72rem;
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .filter-bar select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: .78rem;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+  }
+  .filter-bar select:focus { border-color: var(--gold); }
+  
+
+.apply-btn {
+  background: var(--gold);
+  color: #111;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+  font-family: inherit;
+}
+
+.apply-btn:hover {
+  background: #ffd95e;
+  transform: translateY(-1px);
+}
+
+.apply-btn:active {
+  transform: scale(.96);
+}
+
+
+
+  .sep { flex: 1; }
+  .timestamp {
+    font-size: .7rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="flag-stripe">
+      <span></span><span></span><span></span>
+    </div>
+    <h1>
+      TransparenciaCo
+      <small>Dashboard · Licitaciones Públicas · SECOP</small>
+    </h1>
+  </div>
+  <div class="header-meta">
+    <span class="live-dot"></span>
+    Datos simulados · SECOP &amp; Datos Abiertos Colombia
+    &nbsp;|&nbsp;
+    Proyecto Electiva · Ing. Sistemas
+  </div>
+</header>
+
+<main>
+
+
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <label>Año</label>
+  <select id="sel-year">
+    <option>2024</option>
+    <option selected>2023</option>
+    <option>2022</option>
+  </select>
+
+  <label>Departamento</label>
+  <select id="sel-dept">
+    <option>Todos</option>
+    <option>Antioquia</option>
+    <option>Cundinamarca</option>
+    <option>Valle del Cauca</option>
+    <option>Atlántico</option>
+  </select>
+
+  <label>Modalidad</label>
+  <select id="sel-mod">
+    <option>Todas</option>
+    <option>Licitación Pública</option>
+    <option>Selección Abreviada</option>
+    <option>Concurso de Méritos</option>
+    <option>Contratación Directa</option>
+  </select>
+
+  <button id="applyFiltersBtn" class="apply-btn">
+    Aplicar filtros
+  </button>
+
+  <span class="sep"></span>
+
+  <span class="timestamp" id="ts">
+    Última actualización: 27 may 2025 · 08:32
+  </span>
+</div>
+
+
+
+<div class="kpi-row">
+
+  <div class="kpi" style="--accent-color:#f5c842">
+    <span class="kpi-icon">📋</span>
+    <div class="kpi-label">Total contratos</div>
+    <div class="kpi-value" id="kpi-contratos">14 820</div>
+    <span class="kpi-change up">▲ 8.4% vs año anterior</span>
+  </div>
+
+  <div class="kpi" style="--accent-color:#3b82f6">
+    <span class="kpi-icon">💰</span>
+    <div class="kpi-label">Presupuesto total</div>
+    <div class="kpi-value" id="kpi-presupuesto">$4.2B</div>
+    <div class="kpi-sub">COP · billones</div>
+    <span class="kpi-change up">▲ 12.1% vs año anterior</span>
+  </div>
+
+  <div class="kpi" style="--accent-color:#22c55e">
+    <span class="kpi-icon">✅</span>
+    <div class="kpi-label">Contratos activos</div>
+    <div class="kpi-value" id="kpi-activos">6 341</div>
+    <span class="kpi-change up">▲ 5.2%</span>
+  </div>
+
+  <div class="kpi" style="--accent-color:#f97316">
+    <span class="kpi-icon">⏳</span>
+    <div class="kpi-label">En proceso</div>
+    <div class="kpi-value" id="kpi-proceso">3 205</div>
+    <span class="kpi-change warn">◆ Sin cambio</span>
+  </div>
+
+  <div class="kpi" style="--accent-color:#e63950">
+    <span class="kpi-icon">🚨</span>
+    <div class="kpi-label">Irregularidades</div>
+    <div class="kpi-value" id="kpi-irregularidades">187</div>
+    <div class="kpi-sub">Reportes ciudadanos</div>
+    <span class="kpi-change down">▼ 3.1% (positivo)</span>
+  </div>
+
+</div>
+
+
+
+  <!-- Charts grid -->
+  <div class="charts-grid">
+
+    <!-- 1. Evolución presupuestal mensual (line) -->
+    <div class="chart-card col-8">
+      <h2>Evolución Presupuestal Mensual</h2>
+      <p class="sub">Valor total de contratos adjudicados por mes · COP miles de millones</p>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="lineChart"></canvas>
+      </div>
+    </div>
+
+    <!-- 2. Estado de contratos (donut) -->
+    <div class="chart-card col-4">
+      <h2>Estado de Contratos</h2>
+      <p class="sub">Distribución porcentual por estado</p>
+      <div class="chart-wrap" style="height:200px">
+        <canvas id="donutChart"></canvas>
+      </div>
+      <div class="legend" id="donutLegend"></div>
+    </div>
+
+    <!-- 3. Contratos por sector (bar horizontal) -->
+    <div class="chart-card col-6">
+      <h2>Contratos por Sector</h2>
+      <p class="sub">Número de contratos según sector de inversión</p>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="hbarChart"></canvas>
+      </div>
+    </div>
+
+    <!-- 4. Modalidades de contratación (bar vertical) -->
+    <div class="chart-card col-6">
+      <h2>Modalidades de Contratación</h2>
+      <p class="sub">Distribución por tipo de proceso · año 2023</p>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="barModal"></canvas>
+      </div>
+    </div>
+
+    <!-- 5. Presupuesto vs ejecutado (radar) -->
+    <div class="chart-card col-4">
+      <h2>Presupuesto vs Ejecutado</h2>
+      <p class="sub">Por departamento · % de ejecución</p>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="radarChart"></canvas>
+      </div>
+    </div>
+
+    <!-- 6. Irregularidades por tipo (bar stacked) -->
+    <div class="chart-card col-8">
+      <h2>Irregularidades Reportadas por Trimestre</h2>
+      <p class="sub">Clasificadas por tipo de irregularidad · 2023</p>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="stackedBar"></canvas>
+      </div>
+    </div>
+
+    <!-- 7. Top entidades (table) -->
+    <div class="chart-card col-12">
+      <h2>Top Entidades Contratantes</h2>
+      <p class="sub">Entidades con mayor volumen de contratos registrados en SECOP</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Entidad</th>
+              <th>Departamento</th>
+              <th>N° Contratos</th>
+              <th>Valor Total (COP)</th>
+              <th>% Ejecutado</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  PALETTE & DEFAULTS
+// ══════════════════════════════════════════════════════════════════
+const C = {
+  gold:'#f5c842', blue:'#3b82f6', teal:'#14b8a6', green:'#22c55e',
+  orange:'#f97316', purple:'#a855f7', red:'#e63950', pink:'#ec4899',
+  muted:'#6b8099', grid:'rgba(30,48,85,0.6)', text:'#e8edf5',
+};
+Chart.defaults.color = C.muted;
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+const TT = {
+  backgroundColor:'#111e35', borderColor:'#1e3055', borderWidth:1,
+  titleColor:'#e8edf5', bodyColor:'#6b8099', padding:10, cornerRadius:8,
+};
+
+// ══════════════════════════════════════════════════════════════════
+//  DATASET — keyed by year → dept → modalidad
+//  Each leaf has: kpi, line, donut, sectores, modalidades, radar, stacked, table
+// ══════════════════════════════════════════════════════════════════
+function seed(base, spread=0.15) {
+  // Adds random ±spread% variation to each number in an array/object
+  const jitter = v => Math.round(v * (1 + (Math.random()*2-1)*spread));
+  if (Array.isArray(base)) return base.map(jitter);
+  const out = {};
+  for (const k in base) out[k] = Array.isArray(base[k]) ? base[k].map(jitter) : jitter(base[k]);
+  return out;
+}
+
+// ── Base data (2023, Todos, Todas) ────────────────────────────
+const BASE = {
+  kpi:{ contratos:14820, presupuesto:'4.2B', activos:6341, proceso:3205, irregularidades:187 },
+  kpiDelta:{ contratos:'+8.4%', presupuesto:'+12.1%', activos:'+5.2%', proceso:'Sin cambio', irregularidades:'-3.1%' },
+  line:{
+    pres:[210,195,320,280,410,390,450,480,370,510,430,560],
+    ejec:[180,160,290,250,380,360,400,430,330,470,390,510],
+  },
+  donut:[6341,3870,3205,520,884],
+  sectores:[3820,2910,2540,1870,1230,980,720,750],
+  modalidades:[4210,3560,1870,3920,1260],
+  radar:[82,91,76,88,68,73],
+  stacked:{
+    sobrecostos:[18,22,16,12], incumplimiento:[14,19,21,17],
+    documentos:[11,9,13,10],  plazos:[9,12,8,11], otros:[5,7,6,4],
+  },
+  table:[
+    {name:'INVIAS',                dept:'Nacional',       n:812, valor:'$380.200M', exec:87, status:'Activo'},
+    {name:'Min. Educación',        dept:'Nacional',       n:654, valor:'$290.500M', exec:91, status:'Activo'},
+    {name:'Gobernación Antioquia', dept:'Antioquia',      n:523, valor:'$210.800M', exec:76, status:'Activo'},
+    {name:'Alcaldía de Bogotá',    dept:'Cundinamarca',   n:498, valor:'$198.300M', exec:82, status:'Activo'},
+    {name:'Min. Salud',            dept:'Nacional',       n:471, valor:'$175.600M', exec:95, status:'Activo'},
+    {name:'Gobernación Valle',     dept:'Valle del Cauca',n:389, valor:'$152.400M', exec:68, status:'En proceso'},
+    {name:'Min. TIC',              dept:'Nacional',       n:342, valor:'$140.100M', exec:88, status:'Activo'},
+    {name:'ICBF',                  dept:'Nacional',       n:310, valor:'$98.700M',  exec:72, status:'En proceso'},
+  ],
+};
+
+// ── Department multipliers ────────────────────────────────────
+const DEPT_MUL = {
+  'Todos':1, 'Antioquia':.38, 'Cundinamarca':.31, 'Valle del Cauca':.22, 'Atlántico':.18,
+};
+// ── Modalidad multipliers ─────────────────────────────────────
+const MOD_MUL = {
+  'Todas':1,
+  'Licitación Pública':.30,
+  'Selección Abreviada':.25,
+  'Concurso de Méritos':.13,
+  'Contratación Directa':.28,
+};
+// ── Year multipliers ──────────────────────────────────────────
+const YEAR_MUL = { '2024':1.12, '2023':1, '2022':.89 };
+
+// ── Table data by department ──────────────────────────────────
+const TABLE_BY_DEPT = {
+  'Todos': BASE.table,
+  'Antioquia': [
+    {name:'Gobernación Antioquia', dept:'Antioquia', n:523, valor:'$210.800M', exec:76, status:'Activo'},
+    {name:'Alcaldía Medellín',     dept:'Antioquia', n:312, valor:'$145.200M', exec:83, status:'Activo'},
+    {name:'Secretaría Salud Ant.', dept:'Antioquia', n:198, valor:'$87.400M',  exec:91, status:'Activo'},
+    {name:'IDEA Antioquia',        dept:'Antioquia', n:154, valor:'$62.100M',  exec:69, status:'En proceso'},
+    {name:'Metro de Medellín',     dept:'Antioquia', n:98,  valor:'$40.300M',  exec:78, status:'Activo'},
+  ],
+  'Cundinamarca': [
+    {name:'Alcaldía de Bogotá',    dept:'Cundinamarca', n:498, valor:'$198.300M', exec:82, status:'Activo'},
+    {name:'Gobernación Cund.',     dept:'Cundinamarca', n:287, valor:'$121.500M', exec:74, status:'Activo'},
+    {name:'Secretaría Educación',  dept:'Cundinamarca', n:201, valor:'$88.200M',  exec:89, status:'Activo'},
+    {name:'IDU Bogotá',            dept:'Cundinamarca', n:176, valor:'$74.600M',  exec:65, status:'En proceso'},
+    {name:'Transmilenio SA',       dept:'Cundinamarca', n:143, valor:'$58.900M',  exec:72, status:'Activo'},
+  ],
+  'Valle del Cauca': [
+    {name:'Gobernación Valle',     dept:'Valle del Cauca', n:389, valor:'$152.400M', exec:68, status:'En proceso'},
+    {name:'Alcaldía de Cali',      dept:'Valle del Cauca', n:265, valor:'$104.200M', exec:75, status:'Activo'},
+    {name:'Secretaría Salud Valle',dept:'Valle del Cauca', n:148, valor:'$61.100M',  exec:88, status:'Activo'},
+    {name:'Emcali',                dept:'Valle del Cauca', n:112, valor:'$44.800M',  exec:71, status:'En proceso'},
+    {name:'Hospital Univ. Valle',  dept:'Valle del Cauca', n:87,  valor:'$35.200M',  exec:62, status:'Suspendido'},
+  ],
+  'Atlántico': [
+    {name:'Gobernación Atlántico', dept:'Atlántico', n:298, valor:'$118.600M', exec:79, status:'Activo'},
+    {name:'Alcaldía Barranquilla', dept:'Atlántico', n:214, valor:'$84.300M',  exec:85, status:'Activo'},
+    {name:'Sec. Infraestructura',  dept:'Atlántico', n:143, valor:'$56.400M',  exec:73, status:'Activo'},
+    {name:'Terminal Bocas de Ceniza',dept:'Atlántico',n:98, valor:'$38.100M',  exec:67, status:'En proceso'},
+    {name:'EPA Barranquilla',      dept:'Atlántico', n:72,  valor:'$28.500M',  exec:91, status:'Activo'},
+  ],
+};
+
+// ══════════════════════════════════════════════════════════════════
+//  GET COMPUTED DATA for current filter combination
+// ══════════════════════════════════════════════════════════════════
+function getData(year, dept, mod) {
+  const ym = YEAR_MUL[year] || 1;
+  const dm = DEPT_MUL[dept] || 1;
+  const mm = MOD_MUL[mod]   || 1;
+  const scale = ym * dm * mm;
+  const scaleArr = arr => arr.map(v => Math.round(v * scale));
+
+  // For modalidades chart, if a specific modalidad is selected, highlight it
+  let modData = scaleArr(BASE.modalidades);
+  if (mod !== 'Todas') {
+    const modIdx = ['Licitación\nPública','Selección\nAbreviada','Concurso\nde Méritos','Contratación\nDirecta','Mínima\nCuantía']
+      .findIndex(m => m.replace('\n',' ') === mod || m.replace('\n',' ').startsWith(mod.split(' ')[0]));
+    if (modIdx >= 0) {
+      modData = modData.map((v,i) => i === modIdx ? v : Math.round(v * 0.18));
+    }
+  }
+
+  // Table: filter by dept, then scale by year × mod
+  let tbl = (TABLE_BY_DEPT[dept] || BASE.table).map(r => ({
+    ...r,
+    n: Math.round(r.n * ym * mm),
+    exec: Math.min(99, Math.max(40, Math.round(r.exec * (0.9 + ym*0.1)))),
+  }));
+
+  // KPI
+  const baseCont = Math.round(14820 * scale);
+  const baseActiv = Math.round(6341  * scale);
+  const basePro   = Math.round(3205  * scale);
+  const baseIrreg = Math.round(187   * dm * ym);
+
+  return {
+    kpi: {
+      contratos: baseCont.toLocaleString('es'),
+      presupuesto: (4.2 * scale).toFixed(1) + 'B',
+      activos: baseActiv.toLocaleString('es'),
+      proceso: basePro.toLocaleString('es'),
+      irregularidades: baseIrreg,
+    },
+    line: {
+      pres: scaleArr(BASE.line.pres),
+      ejec: scaleArr(BASE.line.ejec),
+    },
+    donut: scaleArr(BASE.donut),
+    sectores: scaleArr(BASE.sectores),
+    modalidades: modData,
+    radar: BASE.radar.map(v => Math.min(99, Math.max(40, Math.round(v * (0.85 + ym*0.15))))),
+    stacked: {
+      sobrecostos:    BASE.stacked.sobrecostos.map(v=>Math.round(v*dm*ym)),
+      incumplimiento: BASE.stacked.incumplimiento.map(v=>Math.round(v*dm*ym)),
+      documentos:     BASE.stacked.documentos.map(v=>Math.round(v*dm*ym)),
+      plazos:         BASE.stacked.plazos.map(v=>Math.round(v*dm*ym)),
+      otros:          BASE.stacked.otros.map(v=>Math.round(v*dm*ym)),
+    },
+    table: tbl,
+  };
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  CHART INSTANCES
+// ══════════════════════════════════════════════════════════════════
+const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const sectores = ['Infraestructura','Salud','Educación','TIC','Defensa','Medio Ambiente','Cultura','Vivienda'];
+const modalidades = ['Licitación\nPública','Selección\nAbreviada','Concurso\nde Méritos','Contratación\nDirecta','Mínima\nCuantía'];
+const donutLabels = ['Activo','Terminado','En proceso','Suspendido','Liquidado'];
+const donutColors = [C.green, C.blue, C.orange, C.red, C.purple];
+const depts6 = ['Antioquia','Cundinamarca','Valle','Atlántico','Santander','Nariño'];
+
+const chartLine = new Chart(document.getElementById('lineChart'), {
+  type: 'line',
+  data: {
+    labels: months,
+    datasets: [
+      {
+        label:'Presupuesto asignado', data: BASE.line.pres,
+        borderColor:C.gold, backgroundColor:'rgba(245,200,66,.08)',
+        borderWidth:2.5, pointRadius:4, pointBackgroundColor:C.gold, fill:true, tension:.4,
+      },
+      {
+        label:'Valor ejecutado', data: BASE.line.ejec,
+        borderColor:C.blue, backgroundColor:'rgba(59,130,246,.08)',
+        borderWidth:2.5, pointRadius:4, pointBackgroundColor:C.blue, fill:true, tension:.4,
+      },
+    ],
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    animation:{ duration:600, easing:'easeInOutQuart' },
+    plugins:{ legend:{ labels:{ boxWidth:10, padding:16 } }, tooltip:TT },
+    scales:{
+      x:{ grid:{ color:C.grid }, ticks:{ color:C.muted } },
+      y:{ grid:{ color:C.grid }, ticks:{ color:C.muted, callback:v=>`$${v}B` } },
+    },
+  },
+});
+
+const chartDonut = new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: donutLabels,
+    datasets: [{
+      data: BASE.donut,
+      backgroundColor: donutColors.map(c=>c+'cc'),
+      borderColor: donutColors,
+      borderWidth:2, hoverOffset:8,
+    }],
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false, cutout:'70%',
+    animation:{ duration:600 },
+    plugins:{ legend:{ display:false }, tooltip:TT },
+  },
+});
+
+// Donut legend
+const legendEl = document.getElementById('donutLegend');
+donutLabels.forEach((l,i) => {
+  const item = document.createElement('div');
+  item.className = 'legend-item';
+  item.dataset.idx = i;
+  item.innerHTML = `<span class="legend-dot" style="background:${donutColors[i]}"></span><span class="leg-text">${l} (${BASE.donut[i].toLocaleString('es')})</span>`;
+  legendEl.appendChild(item);
+});
+
+const chartHBar = new Chart(document.getElementById('hbarChart'), {
+  type: 'bar',
+  data: {
+    labels: sectores,
+    datasets: [{
+      label:'N° contratos', data: BASE.sectores,
+      backgroundColor:[C.gold,C.blue,C.teal,C.purple,C.red,C.green,C.pink,C.orange].map(c=>c+'bb'),
+      borderColor:    [C.gold,C.blue,C.teal,C.purple,C.red,C.green,C.pink,C.orange],
+      borderWidth:1.5, borderRadius:6,
+    }],
+  },
+  options: {
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    animation:{ duration:600 },
+    plugins:{ legend:{ display:false }, tooltip:TT },
+    scales:{
+      x:{ grid:{ color:C.grid }, ticks:{ color:C.muted } },
+      y:{ grid:{ display:false }, ticks:{ color:C.text } },
+    },
+  },
+});
+
+const chartModal = new Chart(document.getElementById('barModal'), {
+  type: 'bar',
+  data: {
+    labels: modalidades,
+    datasets: [{
+      label:'N° contratos', data: BASE.modalidades,
+      backgroundColor:[C.gold,C.teal,C.purple,C.blue,C.orange].map(c=>c+'bb'),
+      borderColor:    [C.gold,C.teal,C.purple,C.blue,C.orange],
+      borderWidth:1.5, borderRadius:6,
+    }],
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    animation:{ duration:600 },
+    plugins:{ legend:{ display:false }, tooltip:TT },
+    scales:{
+      x:{ grid:{ display:false }, ticks:{ color:C.muted } },
+      y:{ grid:{ color:C.grid }, ticks:{ color:C.muted } },
+    },
+  },
+});
+
+const chartRadar = new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: depts6,
+    datasets: [
+      {
+        label:'Presupuesto (%)', data:[100,100,100,100,100,100],
+        borderColor:C.gold+'80', backgroundColor:C.gold+'15', borderWidth:1.5, pointRadius:3,
+      },
+      {
+        label:'Ejecutado (%)', data: BASE.radar,
+        borderColor:C.teal, backgroundColor:C.teal+'25',
+        borderWidth:2, pointRadius:4, pointBackgroundColor:C.teal,
+      },
+    ],
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    animation:{ duration:600 },
+    plugins:{ legend:{ labels:{ boxWidth:10, padding:14 } }, tooltip:TT },
+    scales:{
+      r:{
+        angleLines:{ color:C.grid }, grid:{ color:C.grid },
+        pointLabels:{ color:C.muted, font:{ size:11 } },
+        ticks:{ color:C.muted, backdropColor:'transparent', stepSize:25 },
+        min:0, max:100,
+      },
+    },
+  },
+});
+
+const chartStacked = new Chart(document.getElementById('stackedBar'), {
+  type: 'bar',
+  data: {
+    labels: ['Q1','Q2','Q3','Q4'],
+    datasets: [
+      { label:'Sobrecostos',      data:BASE.stacked.sobrecostos,    backgroundColor:C.red+'bb',    borderRadius:4 },
+      { label:'Incumplimiento',   data:BASE.stacked.incumplimiento, backgroundColor:C.orange+'bb', borderRadius:4 },
+      { label:'Falta documentos', data:BASE.stacked.documentos,     backgroundColor:C.purple+'bb', borderRadius:4 },
+      { label:'Plazos vencidos',  data:BASE.stacked.plazos,         backgroundColor:C.blue+'bb',   borderRadius:4 },
+      { label:'Otros',            data:BASE.stacked.otros,          backgroundColor:C.muted+'bb',  borderRadius:4 },
+    ],
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    animation:{ duration:600 },
+    plugins:{ legend:{ position:'top', labels:{ boxWidth:10, padding:14 } }, tooltip:TT },
+    scales:{
+      x:{ stacked:true, grid:{ display:false }, ticks:{ color:C.muted } },
+      y:{ stacked:true, grid:{ color:C.grid   }, ticks:{ color:C.muted } },
+    },
+  },
+});
+
+// ══════════════════════════════════════════════════════════════════
+//  RENDER TABLE
+// ══════════════════════════════════════════════════════════════════
+function renderTable(rows) {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  rows.forEach((r,i) => {
+    const badgeClass = r.status==='Activo'?'badge-green':r.status==='En proceso'?'badge-yellow':r.status==='Suspendido'?'badge-red':'badge-blue';
+    const execColor  = r.exec>=85?'var(--green)':r.exec>=70?'var(--gold)':'var(--red)';
+    tbody.innerHTML += `
+      <tr>
+        <td style="color:var(--muted)">${i+1}</td>
+        <td><strong>${r.name}</strong></td>
+        <td>${r.dept}</td>
+        <td>${r.n.toLocaleString('es')}</td>
+        <td>${r.valor}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px">
+            <div style="flex:1;height:4px;background:#1e3055;border-radius:2px">
+              <div style="width:${r.exec}%;height:100%;background:${execColor};border-radius:2px;transition:width .5s"></div>
+            </div>
+            <span style="color:${execColor};font-size:.75rem;font-weight:600">${r.exec}%</span>
+          </div>
+        </td>
+        <td><span class="badge ${badgeClass}">${r.status}</span></td>
+      </tr>`;
+  });
+}
+renderTable(BASE.table);
+
+// ══════════════════════════════════════════════════════════════════
+//  UPDATE KPIs  (animate count-up)
+// ══════════════════════════════════════════════════════════════════
+function animateKPI(el, newVal) {
+  el.style.transition = 'opacity .2s';
+  el.style.opacity = '0.3';
+  setTimeout(() => {
+    el.textContent = newVal;
+    el.style.opacity = '1';
+  }, 200);
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  MAIN UPDATE  — called on every filter change
+// ══════════════════════════════════════════════════════════════════
+
+function applyFilters() {
+
+  const year = document.getElementById('sel-year').value;
+  const dept = document.getElementById('sel-dept').value;
+  const mod  = document.getElementById('sel-mod').value;
+
+  const D = getData(year, dept, mod);
+
+  // ── KPIs ─────────────────────────────────────
+  document.getElementById('kpi-contratos').textContent =
+    D.kpi.contratos;
+
+  document.getElementById('kpi-presupuesto').textContent =
+    '$' + D.kpi.presupuesto;
+
+  document.getElementById('kpi-activos').textContent =
+    D.kpi.activos;
+
+  document.getElementById('kpi-proceso').textContent =
+    D.kpi.proceso;
+
+  document.getElementById('kpi-irregularidades').textContent =
+    D.kpi.irregularidades;
+
+  // ── LINE CHART ───────────────────────────────
+  chartLine.data.datasets[0].data = D.line.pres;
+  chartLine.data.datasets[1].data = D.line.ejec;
+  chartLine.update();
+
+  // ── DONUT ────────────────────────────────────
+  chartDonut.data.datasets[0].data = D.donut;
+  chartDonut.update();
+
+  legendEl.querySelectorAll('.leg-text').forEach((el, i) => {
+    el.textContent =
+      `${donutLabels[i]} (${D.donut[i].toLocaleString('es')})`;
+  });
+
+  // ── SECTORES ─────────────────────────────────
+  chartHBar.data.datasets[0].data = D.sectores;
+  chartHBar.update();
+
+  // ── MODALIDADES ──────────────────────────────
+  chartModal.data.datasets[0].data = D.modalidades;
+  chartModal.update();
+
+  // ── RADAR ────────────────────────────────────
+  chartRadar.data.datasets[1].data = D.radar;
+  chartRadar.update();
+
+  // ── STACKED ──────────────────────────────────
+  chartStacked.data.datasets[0].data = D.stacked.sobrecostos;
+  chartStacked.data.datasets[1].data = D.stacked.incumplimiento;
+  chartStacked.data.datasets[2].data = D.stacked.documentos;
+  chartStacked.data.datasets[3].data = D.stacked.plazos;
+  chartStacked.data.datasets[4].data = D.stacked.otros;
+
+  chartStacked.update();
+
+  // ── TABLE ────────────────────────────────────
+  renderTable(D.table);
+
+  // ── TIMESTAMP ────────────────────────────────
+  const now = new Date();
+
+  document.getElementById('ts').textContent =
+    `Filtros aplicados: ${year} · ${dept} · ${mod} · ${
+      now.toLocaleTimeString('es', {
+        hour: '2-digit',
+        minute: '2-digit'
+      })
+    }`;
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  BOTÓN
+// ══════════════════════════════════════════════════════════════════
+
+document
+  .getElementById('applyFiltersBtn')
+  .addEventListener('click', applyFilters);
+
+
+// ══════════════════════════════════════════════════════════════════
+//  CARGA INICIAL
+// ══════════════════════════════════════════════════════════════════
+
+applyFilters();
+
+
+
+// ── Bind filters ──────────────────────────────────────────────
+['sel-year','sel-dept','sel-mod'].forEach(id => {
+  document.getElementById(id).addEventListener('change', applyFilters);
+});
+</script>
+</body>
+</html>
